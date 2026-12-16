@@ -25,3 +25,7 @@ _search/cache/
 parsed_questions.json
 _site
 assets/.DS_Store
+
+# macOS / Quarto render artifacts
+.DS_Store
+*_files/
