@@ -5,13 +5,35 @@ sidebar: workshop_sidebar
 topnav: topnav
 permalink: /lessons/03-computer-basics/
 ---
-## Why Computer Architecture Matters for Bioinformatics
-<p style="color: #015CAE; font-size: 19px;">Content developed by Ben Rambo-Martin and Kristine Lacek</p>
 
+<p class="content-credit">Content developed by Ben Rambo-Martin and Kristine Lacek</p>
+
+## Module Objectives
+
+- Basic computer architecture
+- BIOS/UEFI
+- Introduce operating systems (OS)
+- Understand how to use Linux on Windows
+  - What is a virtual machine?
+  - How do operating systems differ?
+  - What does \*nix mean for bioinformatics?
+- Install WSL on Windows machines and access the command prompt from macOS
+
+![Illustration of module topics: BIOS/UEFI, operating systems, virtual machines, and the command line]({{ site.baseurl }}/assets/images/presentation2-img05.png){: width="75%"}
+
+---
+
+## Slides
+
+{% include slides.html src="/presentations/Presentation2_ComputerOS.pdf" type="pdf" %}
+
+---
+
+## Why Computer Architecture Matters for Bioinformatics
 
 Bioinformatics workflows often involve:
 - Processing **gigabytes to terabytes** of sequencing data
-- Running computationally intensive algorithms)
+- Running computationally intensive algorithms
 - Managing memory for large reference genomes and indices
 - Parallelizing tasks across multiple CPU cores
 
@@ -24,23 +46,35 @@ Understanding the underlying hardware helps you:
 | Choosing cloud instances | How many cores? How much memory? SSD vs HDD? |
 | Optimizing tool parameters | CPU/Thread count, memory limits, temp directory location |
 
-<div class="alert alert-info">
-<strong>Key insight:</strong> Most bioinformatics bottlenecks come from either <strong>memory limitations</strong> (not enough RAM) or <strong>I/O bottlenecks</strong> (slow disk reads/writes), not CPU speed.
-</div>
+{% include important.html content="**Key insight:** Most bioinformatics bottlenecks come from either **memory limitations** (not enough RAM) or **I/O bottlenecks** (slow disk reads/writes), not CPU speed." %}
 
-### Module Objectives
-- Basic computer architecture
-- BIOS/UEFI
-- Introduce Operating Systems (OS)
-- Understand how to use Linux on Windows 
-- What is a virtual machine is?
-- How do operating systems differ?
-- What does *nix means for bioinformatics?
-- Install WSL on windows machines, access command prompt from MacOS 
+### What We Primarily Monitor
 
-![Module Objectives]({{ site.baseurl }}/assets/images/presentation2-img05.png){: width="75%"}
+In bioinformatics, we primarily monitor three resources:
+
+1. **Memory (RAM usage)**
+   - Large datasets can exhaust memory
+   - Insufficient RAM causes crashes or slowdowns
+2. **I/O (disk read/write speed)**
+   - Moving large files can become a bottleneck
+   - High disk usage slows pipelines
+3. **CPU count (core availability)**
+   - Many tools support multithreading
+   - More cores can reduce runtime
+
+---
 
 ## Computer Architecture Overview
+
+### Core Hardware Components
+
+| Component | Role | Key characteristics |
+|-----------|------|---------------------|
+| **CPU (Processor)** | Executes instructions | Determines compute capacity; more cores = more parallel processing |
+| **RAM (Memory)** | Temporary working space for running programs | Fast, volatile storage; limits how much data can be processed at once |
+| **Hard Drive (Storage)** | Long-term data storage | Slower than RAM; used for files, datasets, logs, and outputs |
+
+### How the Components Interact
 
 The diagram below shows the main components of a computer and how they interact:
 
@@ -457,17 +491,18 @@ The diagram below shows the main components of a computer and how they interact:
 })();
 </script>
 
+---
+
 ## The CPU (Central Processing Unit)
 
-
-### 3.1 What the CPU does
+### What the CPU Does
 
 The CPU executes instructions — the fundamental operations that make up all software. For bioinformatics, this includes:
 - Comparing nucleotide sequences character by character
 - Calculating alignment scores
 - Evaluating quality score thresholds
 
-### 3.2 Cores and threads
+### Cores and Threads
 
 Modern CPUs have multiple **cores** — independent processing units that can work in parallel:
 
@@ -477,11 +512,9 @@ Modern CPUs have multiple **cores** — independent processing units that can wo
 | **Thread** | A virtual execution stream | Hyperthreading gives 2 threads per core |
 | **Multi-threading** | Using multiple threads | `-t 8` in BWA-MEM uses 8 threads |
 
-<div class="alert alert-info">
-<strong>Rule of thumb:</strong> Set thread count to the number of <em>physical cores</em>, not threads. On a 4-core/8-thread CPU, use <code>-t 4</code> for CPU-intensive tasks.
-</div>
+{% include tip.html content="**Rule of thumb:** Set thread count to the number of *physical cores*, not threads. On a 4-core/8-thread CPU, use `-t 4` for CPU-intensive tasks." %}
 
-### 3.3 CPU cache hierarchy
+### CPU Cache Hierarchy
 
 Data must travel from RAM to the CPU to be processed. **CPU caches** are small, ultra-fast memory buffers that store frequently accessed data:
 
@@ -494,11 +527,9 @@ Data must travel from RAM to the CPU to be processed. **CPU caches** are small, 
 
 The CPU automatically manages this hierarchy — when it needs data not in cache, it fetches it from RAM (a "cache miss"), which is slower.
 
-<div class="alert alert-warning">
-<strong>Bioinformatics insight:</strong> Tools that access data randomly (like hash tables) cause more cache misses than tools that process data sequentially (like streaming through a FASTQ file).
-</div>
+{% include important.html content="**Bioinformatics insight:** Tools that access data randomly (like hash tables) cause more cache misses than tools that process data sequentially (like streaming through a FASTQ file)." %}
 
-### 3.4 Checking your CPU
+### Checking Your CPU
 
 **Linux/WSL:**
 ```bash
@@ -519,9 +550,11 @@ sysctl -n hw.ncpu          # Total threads
 sysctl -n hw.physicalcpu   # Physical cores
 ```
 
+---
+
 ## Memory (RAM)
 
-### 4.1 What RAM does
+### What RAM Does
 
 RAM holds data that the CPU is actively working with:
 - The genome sequence being aligned against
@@ -530,16 +563,16 @@ RAM holds data that the CPU is actively working with:
 
 When you load a reference genome into a tool like BWA, it gets loaded into RAM. The larger the reference or index, the more RAM required.
 
-### 4.2 Common memory requirements
+### Common Memory Requirements
 
 | Task | Typical RAM needed |
 |------|-------------------|
 | Mira-influenza | 8-16 GB |
 | Mira-sc2, Aligning to human genome (BWA-MEM2) | 16-32 GB |
-|BEAST phylogenetics,  *De novo* assembly (SPAdes, large genome) | 64-256+ GB |
+| BEAST phylogenetics, *De novo* assembly (SPAdes, large genome) | 64-256+ GB |
 | Metagenomics classification (Kraken2) | 8-64 GB (depends on database) |
 
-### 4.3 Virtual memory and swap
+### Virtual Memory and Swap
 
 When RAM runs out, the operating system uses **virtual memory** — disk space that pretends to be RAM:
 
@@ -547,11 +580,9 @@ When RAM runs out, the operating system uses **virtual memory** — disk space t
 - **Much slower** than real RAM (100-1000x slower)
 - Causes severe performance degradation ("thrashing")
 
-<div class="alert alert-danger">
-<strong>Warning:</strong> If your bioinformatics job starts using swap heavily, it may take 10-100x longer to complete. Either reduce memory usage or get more RAM.
-</div>
+{% include warning.html content="If your bioinformatics job starts using swap heavily, it may take 10-100x longer to complete. Either reduce memory usage or get more RAM." %}
 
-### 4.4 Checking memory usage
+### Checking Memory Usage
 
 **Linux/WSL:**
 ```bash
@@ -574,7 +605,7 @@ vm_stat
 top -l 1 | head -n 10
 ```
 
-### 4.5 Reducing memory usage
+### Reducing Memory Usage
 
 When RAM is limited:
 
@@ -584,9 +615,11 @@ When RAM is limited:
 4. **Split input files** — Process in chunks, merge results
 5. **Use a cluster/cloud** — Rent machines with more RAM
 
+---
+
 ## Storage (Disk)
 
-### 5.1 Storage types
+### Storage Types
 
 | Type | Speed | Cost | 
 |------|-------|------|
@@ -595,7 +628,7 @@ When RAM is limited:
 | **HDD** | 100-200 MB/s | $ | 
 | **Network storage** | Variable (1-1000 MB/s) | Variable | 
 
-### 5.2 Impact on bioinformatics
+### Impact on Bioinformatics
 
 Many workflows are **I/O bound** — they spend more time reading/writing data than computing:
 
@@ -604,11 +637,9 @@ Many workflows are **I/O bound** — they spend more time reading/writing data t
 - Sorting and indexing BAM files
 - Building and querying databases
 
-<div class="alert alert-info">
-<strong>Tip:</strong> If possible, keep your working data on an SSD. The speed difference is dramatic for I/O-heavy operations like sorting BAM files.
-</div>
+{% include tip.html content="If possible, keep your working data on an SSD. The speed difference is dramatic for I/O-heavy operations like sorting BAM files." %}
 
-### 5.3 Checking disk space and speed
+### Checking Disk Space and Speed
 
 **Linux/WSL:**
 ```bash
@@ -625,26 +656,33 @@ dd if=/dev/zero of=testfile bs=1G count=1 oflag=direct 2>&1 | tail -1
 rm testfile
 ```
 
-### 5.4 Storage best practices
+### Storage Best Practices
 
 1. **Use SSDs for temp files** — Set `$TMPDIR` or tool-specific temp directories to SSD
 2. **Compress when possible** — Gzipped FASTQ takes 3-4x less space and often process faster
 3. **Clean up intermediate files** — BAM files from failed runs, temp files, etc.
 4. **Archive completed projects** — Move to cheaper HDD or tape storage
 
+---
+
 ## Operating System
 
 ![Operating Systems]({{ site.baseurl }}/assets/images/presentation2-img08.png){: width="75%"}
 
-### 6.1 Role of the OS
+### Role of the OS
+
+An **operating system (OS)** is the core software that manages all hardware and software resources on a computer. It provides a user interface that lets people interact with applications, files, and the system itself, and it allows applications to run by managing how programs access hardware resources.
+
+Common OS examples: **Windows**, **macOS**, **Linux**, **Android**, and **iOS**.
 
 The operating system:
 - **Manages memory** — Allocates RAM to programs, handles virtual memory
 - **Schedules CPU** — Decides which processes run on which cores
-- **Handles I/O** — Coordinates disk reads/writes, network traffic
+- **Handles I/O** — Coordinates disk reads/writes, storage access, network traffic
+- **Applies security controls** — Protects system resources
 - **Provides interfaces** — File systems, command line, software installation
 
-### 6.2 Linux dominance in bioinformatics
+### Linux Dominance in Bioinformatics
 
 Most bioinformatics tools are designed for Linux:
 
@@ -654,31 +692,43 @@ Most bioinformatics tools are designed for Linux:
 | **macOS** | Good — Unix-based, most tools work |
 | **Windows** | Limited — use WSL for Linux tools |
 
-<div class="alert alert-info">
-<strong>WSL (Windows Subsystem for Linux)</strong> lets you run a full Linux environment inside Windows, giving you access to the Linux bioinformatics ecosystem.
-</div>
+{% include note.html content="**WSL (Windows Subsystem for Linux)** lets you run a full Linux environment inside Windows, giving you access to the Linux bioinformatics ecosystem." %}
 
-### 6.3 Key OS concepts
+### Virtual Machines (VMs)
+
+A **virtual machine (VM)** emulates a full computer system, allowing multiple operating systems to run on a single physical machine.
+
+Running two different operating systems on the same hardware gives flexibility for:
+- Compatibility needs
+- Using tools available only on a specific OS
+- Ease of use
+
+VMs provide strong isolation between multiple operating systems.
+
+### Key OS Concepts
 
 **Command Line Interface:**
 
-Much of bioinformatics is done in a Linux (or Unix) OS — collectively called *nix. Unix and Linux are built around a command-line–focused design for system control, automation, and scripting.
+Much of bioinformatics is done in a Linux (or Unix) OS — collectively called \*nix. Unix and Linux are built around a command-line–focused design for system control, automation, and scripting.
+
+- **Windows** is oriented toward a graphical user interface (GUI), but also provides command tools like **PowerShell** and **Command Prompt**
+- **Unix/Linux** environments are widely used in servers, bioinformatics, and high-performance computing, through command-line tools and shell scripts
 
 ![Command Line Interface]({{ site.baseurl }}/assets/images/presentation2-img10.png){: width="75%"}
 
 **CLI Terminology:**
 
-![CLI Terminology]({{ site.baseurl }}/assets/images/presentation2-img11.png){: width="75%"}
+![Annotated terminal showing the prompt (username@server:location), a command interpreted by bash, its output, and the same command with a flag]({{ site.baseurl }}/assets/images/presentation2-img11.png){: width="75%"}
 
-- **Shell** — The program that interprets command-line input and runs commands (bash, zsh, PowerShell)
-- **Prompt** — Text displayed by the shell indicating it is ready to accept a command
-- **Command** — A program or instruction typed into the shell to perform an action
-- **Flag (or option)** — A modifier added to a command that changes how it behaves
+- **Shell** — The program that interprets command-line input and runs commands: bash (Linux), zsh (Unix), PowerShell (Windows). bash and zsh are very similar \*nix shells
+- **Prompt** — Text displayed by the shell indicating it is ready to accept a command, often in the form `username@server:location`
+- **Command** — A program or instruction typed into the shell to perform an action, such as listing files or moving data
+- **Flag (or option)** — A modifier added to a command (often starting with `-` or `--`) that changes how the command behaves
 
-![Filesystem and Permissions]({{ site.baseurl }}/assets/images/presentation2-img12.png){: width="75%"}
+![Annotated terminal showing a path made up of four directories, a command with flags, files, and file permissions]({{ site.baseurl }}/assets/images/presentation2-img12.png){: width="75%"}
 
-- **Directory** — A location in the filesystem used to organize files
-- **Path** — The exact location of a file or directory in the filesystem
+- **Directory** — A location in the filesystem used to organize files; similar to a "folder" in graphical interfaces
+- **Path** — The exact location of a file or directory in the filesystem, written as a sequence of directory names
 - **Permissions** — Rules that control who can read, write, or execute a file or directory
 
 **Linux Filesystem:**
@@ -690,7 +740,7 @@ Linux treats most things like files — one consistent way to access resources:
 - System information (`/proc`)
 
 All files exist under one root directory:
-```
+```text
 /
 ├── home/
 ├── etc/
@@ -713,7 +763,7 @@ All files exist under one root directory:
 - **apt** (Ubuntu/Debian) — System packages
 - **brew** (macOS) — macOS packages
 
-### 6.4 Checking system info
+### Checking System Info
 
 ```bash
 # OS version
@@ -727,14 +777,20 @@ uname -r
 neofetch   # if installed, fun visualization
 ```
 
+---
+
 ## Putting It All Together
 
 ### Bioinformatics and the Command Line
 
 ![Bioinformatics and CLI]({{ site.baseurl }}/assets/images/presentation2-img19.png){: width="25%"}
 
+- Much of bioinformatics is **file manipulation** and stringing together inputs and outputs from command-line tools
+- The CLI allows efficient handling of large datasets, enabling researchers to run pipelines, filter data, and automate repetitive tasks using powerful text-based tools
+- Many programs are designed for command-line execution, providing flexibility, scalability, and compatibility with high-performance and cloud-computing environments
+- An adept informatician is incredibly comfortable working in the CLI
 
-### 7.1 Minimum specs for bioinformatics
+### Minimum Specs for Bioinformatics
 
 | Component | Minimum | Recommended | Heavy workloads |
 |-----------|---------|-------------|-----------------|
@@ -742,7 +798,7 @@ neofetch   # if installed, fun visualization
 | **RAM** | 8 GB | 32 GB | 64-256+ GB |
 | **Storage** | 256 GB SSD | 1 TB SSD | 2+ TB NVMe SSD |
 
-### 7.2 Diagnosing performance issues
+### Diagnosing Performance Issues
 
 When something runs slowly, ask:
 
@@ -758,7 +814,7 @@ iotop         # Disk I/O by process (requires sudo)
 nmon          # All-in-one system monitor
 ```
 
-### 7.3 When to use cloud/cluster
+### When to Use Cloud/Cluster
 
 Consider external compute when:
 - Job needs more RAM than your machine has
@@ -770,8 +826,7 @@ Common platforms:
 - **Institutional HPC clusters** — Often "free" for researchers
 - **AWS, Google Cloud, Azure** — Pay per hour, flexible
 
-
-### 7.4 Summary checklist
+### Summary Checklist
 
 Before running a pipeline:
 
@@ -781,6 +836,8 @@ Before running a pipeline:
 - [ ] Have I set appropriate **thread counts** for my CPU?
 - [ ] Do I know where **temp files** will be written?
 
+---
+
 ## Networks and Servers
 
 ![Networks and Servers]({{ site.baseurl }}/assets/images/presentation2-img09.png){: width="25%"}
@@ -789,12 +846,15 @@ A **network** is a system that connects computers and devices, allowing them to 
 
 A **server** is a computer system designed to provide resources or services—such as data, applications, or network functions—to other devices over a network.
 
+- Expensive
 - Optimized for reliability and continuous operation
 - Handle requests from clients, managing tasks:
   - Data storage
   - Application hosting
   - Authentication
   - Communication between systems
+
+---
 
 ## Practical: Command-Line on Your Computer
 

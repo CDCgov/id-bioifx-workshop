@@ -51,19 +51,6 @@ permalink: /lessons/faculty/
 
 <div class="bio-card">
   <div class="bio-photo">
-    <a href="https://github.com/logan-fink"><img src="https://github.com/logan-fink.png?s=200" alt="Logan Fink"></a>
-  </div>
-  <div class="bio-text">
-    <h3>Logan Fink <a href="https://www.aphl.org/Pages/default.aspx" class="affiliation aphl">APHL</a></h3>
-    <p>-</p>
-    <p class="bio-links">
-      <a href="https://github.com/logan-fink">GitHub</a>
-    </p>
-  </div>
-</div>
-
-<div class="bio-card">
-  <div class="bio-photo">
     <a href="https://github.com/DOH-JDJ0303"><img src="https://github.com/DOH-JDJ0303.png?s=200" alt="Jared Johnson"></a>
   </div>
   <div class="bio-text">
@@ -72,6 +59,34 @@ permalink: /lessons/faculty/
     <p class="bio-links">
       <a href="https://github.com/DOH-JDJ0303">GitHub</a>
     </p>
+  </div>
+</div>
+
+<hr>
+
+<h2>Subject Matter Expert Advice</h2>
+
+<div class="bio-card">
+  <div class="bio-photo">
+    <img src="https://ui-avatars.com/api/?name=Becky+Kondor&background=5097BA&color=fff&size=200&rounded=true" alt="Becky Kondor">
+  </div>
+  <div class="bio-text">
+    <h3>Becky Kondor <a href="https://www.cdc.gov/flu/index.html" class="affiliation cdc">CDC</a></h3>
+    <p>-</p>
+  </div>
+</div>
+
+<hr>
+
+<h2>Technical Support</h2>
+
+<div class="bio-card">
+  <div class="bio-photo">
+    <img src="https://ui-avatars.com/api/?name=Alisa+Bochnowski&background=5097BA&color=fff&size=200&rounded=true" alt="Alisa Bochnowski">
+  </div>
+  <div class="bio-text">
+    <h3>Alisa Bochnowski <a href="https://www.aphl.org/Pages/default.aspx" class="affiliation aphl">APHL</a></h3>
+    <p>-</p>
   </div>
 </div>
 
@@ -87,26 +102,10 @@ permalink: /lessons/faculty/
 
 <hr>
 
-<h2>Technical Support</h2>
+<h3 class="acknowledgements-heading">Acknowledgements</h3>
 
-<div class="bio-card">
-  <div class="bio-photo">
-    <img src="https://ui-avatars.com/api/?name=Becky+Kondor&background=5097BA&color=fff&size=200&rounded=true" alt="Becky Kondor">
-  </div>
-  <div class="bio-text">
-    <h3>Becky Kondor <a href="https://www.cdc.gov/flu/index.html" class="affiliation cdc">CDC</a></h3>
-    <p>-</p>
-  </div>
-</div>
-
-<div class="bio-card">
-  <div class="bio-photo">
-    <img src="https://ui-avatars.com/api/?name=Alisa+Bochnowski&background=5097BA&color=fff&size=200&rounded=true" alt="Alisa Bochnowski">
-  </div>
-  <div class="bio-text">
-    <h3>Alisa Bochnowski <a href="https://www.aphl.org/Pages/default.aspx" class="affiliation aphl">APHL</a></h3>
-    <p>-</p>
-  </div>
-</div>
+<ul class="acknowledgements">
+  <li><a href="https://github.com/logan-fink">Logan Fink</a> <a href="https://www.aphl.org/Pages/default.aspx" class="affiliation aphl">APHL</a>: co-developed the Bioinformatics Programming exercises and contributed to the Containers and Registries and Bioinformatics Tools sessions.</li>
+</ul>
 
 </div>

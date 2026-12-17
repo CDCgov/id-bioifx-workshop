@@ -6,27 +6,18 @@ topnav: topnav
 permalink: /lessons/06-cli-intro-exercises/
 ---
 
-<style>
-.exercise-block {
-  border: 2px solid var(--c-border);
-  border-radius: var(--radius);
-  background: var(--c-bg-alt);
-  padding: 1.25rem 1.25rem 1rem;
-  margin: 1.5rem 0;
-}
-.exercise-block h3 { margin-top: 0; }
-.exercise-block ol li { margin-bottom: 0.5rem; }
-</style>
+<p class="content-credit">Exercises developed by Kristine Lacek</p>
 
-## CLI Introduction Exercises
-
-These exercises accompany the **Introduction to BASH** module. They alternate between hands-on practice and knowledge checks.
+These exercises accompany the [Intro to Command Line Interface]({{ site.baseurl }}/lessons/05-cli-intro/) lecture. They alternate between hands-on practice and knowledge checks.
 
 ---
-<p style="color: #015CAE; font-size: 19px;">Exercises developed by Kristine Lacek</p>
+
+## Exercises
 
 ### Exercise 1 — Manual, Flags, and Arguments
 {: .mt-4}
+
+<div class="exercise-block" markdown="1">
 
 View the full manual for each of these commands by running `man <command>`.
 Get quick help with the flags for each command by running `<command> --help`.
@@ -38,11 +29,11 @@ Get quick help with the flags for each command by running `<command> --help`.
 - `date`
 - `time`
 
+</div>
+
 {% include qa.html id="practical_text_editor" %}
 
 {% include qa.html id="practical_no_manual" %}
-
----
 
 ### Exercise 2 — Command Line Navigation
 {: .mt-4}
@@ -66,8 +57,6 @@ Complete the following steps in order:
 
 {% include qa.html id="practical_mkdir" %}
 
----
-
 ### Exercise 3 — Network and Downloads
 {: .mt-4}
 
@@ -87,12 +76,16 @@ macOS does not come with `wget` pre-installed, but you can install it with [Home
 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
 # Install wget
 brew install wget
-wget https://raw.githubusercontent.com/CDCgov/id-bioifx-workshop/refs/heads/main/practical/samplesheet.csv > samplesheet.csv
+wget https://raw.githubusercontent.com/CDCgov/id-bioifx-workshop/refs/heads/main/practical/samplesheet.csv
+```
+
+**Alternative (curl):**
+`curl` prints the file contents to the screen, so redirect (`>`) them into a file:
+```bash
+curl https://raw.githubusercontent.com/CDCgov/id-bioifx-workshop/refs/heads/main/practical/samplesheet.csv > samplesheet.csv
 ```
 
 </div>
-
----
 
 ### Exercise 4 — File Viewing and Manipulation (Part 1)
 {: .mt-4}
@@ -114,13 +107,12 @@ wget https://raw.githubusercontent.com/CDCgov/id-bioifx-workshop/refs/heads/main
 
 {% include qa.html id="practical_sort_numeric" %}
 
----
-
 ### Exercise 5 — File Viewing and Manipulation (Part 2)
 {: .mt-4}
 
 <div class="exercise-block" markdown="1">
 
+{: start="7"}
 7. `cat samplesheet_sorted.csv` to **append** to `samplesheet2.csv`. Cat `samplesheet2.csv` — it should look twice as long!
 8. `cat samplesheet_sorted.csv` to **overwrite** `samplesheet2.csv`. Cat `samplesheet2.csv` — it should look just like `samplesheet_sorted.csv`.
 9. Rename `samplesheet2.csv` back to `samplesheet_copy.csv`.
@@ -133,8 +125,6 @@ wget https://raw.githubusercontent.com/CDCgov/id-bioifx-workshop/refs/heads/main
 {% include qa.html id="practical_overwrite_redirect" %}
 
 {% include qa.html id="practical_rm_glob" %}
-
----
 
 ### Exercise 6 — Searching and Text Processing (Part 1)
 {: .mt-4}
@@ -153,26 +143,27 @@ wget https://raw.githubusercontent.com/CDCgov/id-bioifx-workshop/refs/heads/main
 
 {% include qa.html id="practical_wc_chars" %}
 
----
-
 ### Exercise 7 — Searching and Text Processing (Part 2)
 {: .mt-4}
 
 <div class="exercise-block" markdown="1">
 
-Download the influenza FASTA file:
+Download the influenza FASTA file (with `wget`, or `curl` and a redirect):
 
 ```bash
 wget https://raw.githubusercontent.com/CDCgov/id-bioifx-workshop/refs/heads/main/practical/influenza.fasta
 ```
+
 1. Using `grep` with a flag or piping into `wc`, how many times does the sequence `GGGGCGGGG` (4G 1C 4G) appear in your `influenza.fasta`?
 2. Using `grep` with the `-A` flag (`--help` if you don't recall what that does), output all the `A_HA_H1` sequences to a file called `H1_HA.fasta`.
+
+`H1_HA.fasta` should look like:
+
+![Expected H1_HA.fasta output]({{ site.baseurl }}/assets/images/presentation3-img51.png){: width="100%"}
 
 </div>
 
 {% include qa.html id="practical_grep_count" %}
-
----
 
 ### Exercise 8 — Searching and Text Processing (Part 3): sed
 {: .mt-4}
@@ -181,7 +172,7 @@ wget https://raw.githubusercontent.com/CDCgov/id-bioifx-workshop/refs/heads/main
 
 Now we will use `sed` to turn our `H1_HA.fasta` headers into strain names:
 
-```
+```bash
 sed -s "s/find/replace/g"
 ```
 
@@ -199,23 +190,29 @@ Complete the following parts:
 
 **Intermediate challenge:** Can you do this all in one command using multiple `sed` commands with pipe `|`?
 
+<details class="collapsible-md" markdown="1"><summary>Intermediate solution</summary>
+
+```bash
+sed -s "s/--//g" H1_HA.fasta | sed -s "s#>#>A/Country/#g" | sed -s "s% | A_HA_H1%/2026%g" > H1_HA_final.fasta
+```
+
+</details>
+
 </div>
 
 {% include qa.html id="practical_sed_delimiter" %}
-
----
 
 ### Exercise 9 — Compression and Archives
 {: .mt-4}
 
 <div class="exercise-block" markdown="1">
 
-Download, uncompress, and re-compress the following files:
+Download (with `wget` or `curl`), uncompress, and re-compress the following files:
 
-- ```bash
-  wget https://raw.githubusercontent.com/CDCgov/id-bioifx-workshop/refs/heads/main/practical/2012704893_273083_v1_H3_PCR_original_R1_001.fastq.gz
-  wget https://raw.githubusercontent.com/CDCgov/id-bioifx-workshop/refs/heads/main/practical/2012704893_273083_v1_H3_PCR_original_R2_001.fastq.gz
-  ```
+```bash
+wget https://raw.githubusercontent.com/CDCgov/id-bioifx-workshop/refs/heads/main/practical/2012704893_273083_v1_H3_PCR_original_R1_001.fastq.gz
+wget https://raw.githubusercontent.com/CDCgov/id-bioifx-workshop/refs/heads/main/practical/2012704893_273083_v1_H3_PCR_original_R2_001.fastq.gz
+```
 
 Use `ls -lah` (the `-h` flag makes file sizes human-readable) to display the file sizes **before and after** compression.
 
@@ -225,20 +222,18 @@ Use `ls -lah` (the `-h` flag makes file sizes human-readable) to display the fil
 
 {% include qa.html id="practical_gzip" %}
 
----
-
 ### Exercise 10 — Permissions and Ownership
 {: .mt-4}
 
 <div class="exercise-block" markdown="1">
 
-1. Using `wget`, pull down `permissions.txt` at:  
+1. Using `wget` or `curl`, pull down `permissions.txt` at:  
    `https://raw.githubusercontent.com/CDCgov/id-bioifx-workshop/refs/heads/main/practical/permissions.txt`
 2. `cat permissions.txt`.
 3. Using `chmod`, **remove** read permissions for owner on `permissions.txt`.
 4. `cat permissions.txt` — what does it say now?
 5. Using `chmod` again, **add** read permissions back to `permissions.txt`.
-6. Using the up arrow to load your last `wget` command, pull down `permissions.sh` by changing the command's final `.txt` to `.sh`.
+6. Using the up arrow to load your last `wget` or `curl` command, pull down `permissions.sh` by changing the command's final `.txt` to `.sh`.
 
 </div>
 

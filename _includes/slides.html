@@ -1,0 +1,23 @@
+{% comment %}
+Embed a slide deck with a download link.
+  src:   site-relative path, e.g. "/presentations/Presentation2_ComputerOS.pdf"
+  type:  "html" (default, iframe) or "pdf" (pdf.js canvas viewer)
+  title: accessible title for the deck (defaults to page title)
+{% endcomment %}
+{% assign slides_url = include.src | relative_url %}
+{% assign slides_title = include.title | default: page.title %}
+{% if include.type == "pdf" %}
+<div class="pdf-slides" data-src="{{ slides_url }}" aria-label="{{ slides_title }} slides">
+  <canvas class="pdf-slides-canvas"></canvas>
+  <div class="pdf-slides-controls">
+    <button type="button" class="pdf-slides-prev">&larr; Prev</button>
+    <span>Page <span class="pdf-slides-num"></span> / <span class="pdf-slides-count"></span></span>
+    <button type="button" class="pdf-slides-next">Next &rarr;</button>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="{{ '/assets/js/pdf-slides.js' | relative_url }}"></script>
+{% else %}
+<iframe class="slides-frame" src="{{ slides_url }}" title="{{ slides_title }} slides" allowfullscreen></iframe>
+{% endif %}
+<p class="slides-download"><a href="{{ slides_url }}" download><i class="fa fa-download"></i> Download slides</a></p>

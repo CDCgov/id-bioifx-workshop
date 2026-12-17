@@ -6,8 +6,17 @@ topnav: topnav
 permalink: /lessons/14-identifying-genetic-markers/
 ---
 
+<p class="content-credit">Content developed by Kristine Lacek</p>
+
+## Module Objectives
+
+- Identify genetic markers in consensus sequences
+- Interpret the genetic markers MIRA flags automatically
+
+{% capture slides_note %}Slides for this module are part of the [Genome Assembly and MIRA-NF]({{ site.baseurl }}/lessons/11-genome-assembly/) deck.{% endcapture %}
+{% include note.html content=slides_note %}
+
 ---
-<p style="color: #015CAE; font-size: 19px;">Content developed by Kristine Lacek</p>
 
 ## Genetic Markers in Influenza
 
@@ -18,6 +27,8 @@ When comparing amino acid sequences across influenza isolates, certain mutations
 - **Antigenic sites** — Changes at positions on surface proteins (HA, NA) that affect immune recognition and vaccine effectiveness
 
 {% include warning.html content="Take care not to over-interpret genetic data without corresponding **phenotypic data**. A mutation at a known marker site does not always confer the expected biological effect — laboratory confirmation (e.g., antiviral susceptibility testing) is essential." %}
+
+Further reading: [Scientific Reports, 2023](https://www.nature.com/articles/s41598-023-33529-w)
 
 ---
 
@@ -56,31 +67,25 @@ Once complete, you'll get a CSV file listing all positions in your input sequenc
 ![Find Positions of Interest workflow]({{ site.baseurl }}/assets/images/geneticmarkers-find-positions-workflow.png){: width="75%"}
 *find_positions_of_int workflow*
 
----
-
 ### The DAIS-ribosome Input
 
 The input file for this workflow is a concatenated FASTA file with assembled sequences from all of your samples. If you've run the MIRA pipeline, you'll find this input file named `DAIS_ribosome_input.fasta` in the `dais-ribosome` folder within the aggregate outputs.
-
----
 
 ### The Reference Table
 
 The reference table can be made by running your reference genomes through DAIS-ribosome and selecting the columns shown below. The file needs to be **tab delimited**. An example using Flu genomes:
 
-```
+```text
 isolate_id	isolate_name	subtype	passage_history	nt_id	ctype	reference_id	protein	aa_aln	cds_aln
 EPI_ISL_25690	A/common magpie/Hong Kong/5052/2007	A / H5N1		2b14fd2e8f738834298e9099f00e59d020ffc552	A_HA_H5	VT1203	HA-signal	.....LLFAIVSLVKS	...............CTTCTTTTTGCAATAGTCAGCCTTGTTAAAAGC
 EPI_ISL_140	A/Hong Kong/1073/99	A / H9N2		a591bc9ad3a54f705940ad8483684cfc278c742c	A_HA_H9	BGD0994	HA-signal	METISLITILLVVTASNA	ATGGAAACAATATCACTAATAACTATACTACTAGTAGTAACAGCAAGCAATGCA
 ```
 
----
-
 ### The Positions of Interest Table
 
 The positions of interest table should be structured as shown below. These should be positions you are interested in checking across your samples. The file must be **tab delimited**.
 
-```
+```text
 subtype	protein	position	mutation_of_int	phenotypic_consensus
 A / H1N1	HA	7	H	inference description
 A / H1N1	HA	8	Q	inference description
@@ -89,8 +94,6 @@ A / H1N1	HA	121	N	inference description
 B	HA	94	N	inference description
 B	HA	121	N	inference description
 ```
-
----
 
 ### Input Parameters
 
@@ -110,8 +113,6 @@ B	HA	121	N	inference description
 | `process_q` | (required for HPC profile) Name of the processing queue for job submission. |
 | `email` | (optional) Email address to receive a summary upon completion. |
 
----
-
 ### Running the Workflow
 
 ```bash
@@ -128,13 +129,11 @@ nextflow run ./main.nf \
    --email <EMAIL_ADDRESS>
 ```
 
----
-
 ### Output
 
 The output is a CSV file listing each position of interest found in your samples, along with the sample and reference codons and amino acids:
 
-```
+```text
 sample,reference_strain,gisaid_accession,ctype,dais_reference,protein,sample_codon,reference_codon,aa_mutation,phenotypic_consequence
 s3_6,A/California/07/2009,EPI_ISL_227813,A_NA_N1,CALI07,NA,GAA,GAA,E:119:E,
 s3_6,A/California/07/2009,EPI_ISL_227813,A_NA_N1,CALI07,NA,GGC,GGC,G:197:G,

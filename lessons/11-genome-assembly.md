@@ -6,8 +6,8 @@ topnav: topnav
 permalink: /lessons/11-genome-assembly/
 ---
 
----
-<p style="color: #015CAE; font-size: 19px;">Content developed by Kristine Lacek and Ben Rambo-Martin</p>
+<p class="content-credit">Content developed by Kristine Lacek and Ben Rambo-Martin</p>
+
 ## Module Objectives
 
 - Understand NGS file formats
@@ -18,6 +18,12 @@ permalink: /lessons/11-genome-assembly/
 - View and interpret sequence alignments
 - Use samtools and Bash one-liners to manipulate NGS files
 - Install and use IGV to view BAM files
+
+---
+
+## Slides
+
+{% include slides.html src="/presentations/Presentation7_NGSPipelines.pdf" type="pdf" %}
 
 ---
 
@@ -52,19 +58,15 @@ The following diagram shows how files flow through a typical NGS pipeline:
 
 ![NGS pipeline file types overview]({{ site.baseurl }}/assets/images/genomeassembly-slide15-3.png){: width="75%"}
 
----
-
 ### Other Common File Types
 
 | Format | Description | Common use |
 |---|---|---|
 | **HTML** | HyperText Markup Language — creates web page structure using tags | Reports |
-| **YAML** | Human-readable data serialization using indentation | Configurations |
-| **MD** (Markdown) | Lightweight markup for formatting plain text | Documentation, wikis |
+| **YAML** | "YAML Ain't Markup Language" (originally "Yet Another Markup Language") — human-readable data serialization using indentation | Configurations |
+| **MD** (Markdown) | Lightweight markup for formatting plain text; the easiest to read and learn | Documentation, wikis |
 | **JSON** | Structured data using key-value pairs | Figures, configs |
 | **XML** | Structured data using custom tags and hierarchical elements | NCBI submissions |
-
----
 
 ### BCL and FAST5 Files
 
@@ -79,8 +81,6 @@ The following diagram shows how files flow through a typical NGS pipeline:
 - Contain rich metadata: timing, channel information, and raw signals
 - Used for base-calling and re-analysis (allows re-base-calling as algorithms improve)
 - Converted to FASTQ using tools like Guppy or Dorado
-
----
 
 ### FASTQ Files
 
@@ -113,10 +113,9 @@ Scores are encoded as ASCII characters and stored on line 4 of the FASTQ record.
 | Q30 | 1 in 1 000 (0.1%) | 99.9% |
 | Q40 | 1 in 10 000 (0.01%) | 99.99% |
 
-![Phred quality score table]({{ site.baseurl }}/assets/images/genomeassembly-slide19-2.png){: style="width:70%"}
+![Phred quality score table]({{ site.baseurl }}/assets/images/genomeassembly-slide19-2.png){: width="70%"}
 
-Figure credit: https://commons.wikimedia.org/wiki/File:ASCII-Table-wide.svg
----
+Figure credit: [Wikimedia Commons ASCII table](https://commons.wikimedia.org/wiki/File:ASCII-Table-wide.svg)
 
 ### FASTA Files
 
@@ -151,15 +150,15 @@ There are two classes of genome assembly from NGS data:
 
 ![Reference-based assembly overview]({{ site.baseurl }}/assets/images/genomeassembly-slide25.png){: width="75%"}
 
+When the consensus has a gap relative to the reference, ask: **is this a real deletion or an assembly artifact?**
+
 ![Unmapped reads in reference-based assembly]({{ site.baseurl }}/assets/images/genomeassembly-slide26.png){: width="75%"}
 
 {% include note.html content="During reference-based assembly, some reads may not map to the reference. These **unmapped reads** may represent novel sequences, contamination, or divergent regions." %}
 
----
-
 ### Single Nucleotide Variants (SNVs)
 
-When aligning reads to a reference with tolerance for base-pair mismatches, positions where the consensus differs from the reference are called **single nucleotide variants (SNVs)**.
+If more base-pair mismatches are allowed during alignment, the apparent "deletion" gets filled in and the resulting consensus contains **single nucleotide variants (SNVs)**: positions where the consensus differs from the reference.
 
 ![Single nucleotide variants]({{ site.baseurl }}/assets/images/genomeassembly-slide27.png){: width="75%"}
 
@@ -170,6 +169,8 @@ When aligning reads to a reference with tolerance for base-pair mismatches, posi
 Respiratory viruses are very diverse, and reference-based assembly works best when the **right reference** is chosen. Missing data (e.g., amplicon dropout) cannot be "reference-filled."
 
 The US CDC and all other WHO Collaborating Centres use **IRMA** for influenza genome assembly.
+
+![IRMA overview]({{ site.baseurl }}/assets/images/genomeassembly-slide28-2.png){: width="60%"}
 
 ### How IRMA Works
 
@@ -198,6 +199,8 @@ The IRMA algorithm is extensive, but a production pipeline also needs:
 
 **MIRA** (Molecular Influenza Resource Alignment) wraps IRMA with these capabilities.
 
+![From IRMA to MIRA (animated)]({{ site.baseurl }}/assets/images/genomeassembly-slide31-2.gif){: width="75%"}
+
 ![MIRA pipeline overview]({{ site.baseurl }}/assets/images/genomeassembly-slide32-2.png){: width="75%"}
 
 ---
@@ -216,13 +219,13 @@ Workflow managers are essential for running complex bioinformatics pipelines:
 | Manager | Language | Notes |
 |---|---|---|
 | **Snakemake** (MIRA GUI) | Python-based, rule-driven | Familiar to Bash + Python users |
-| **Nextflow** (MIRA-NF) | DSL built on Groovy | Strong HPC/scheduler integration |
+| **Nextflow** (MIRA-NF) | DSL built on Groovy | Used by the command-line MIRA-NF pipeline |
 
-Both integrate with containers via Docker/Singularity.
+Both have strong integration with HPC/schedulers and both can leverage containers via Docker/Singularity.
 
 ![Workflow managers comparison]({{ site.baseurl }}/assets/images/genomeassembly-slide33-2.png){: width="75%"}
 
-Figure credit: https://marcsingleton.github.io/posts/workflow-managers-in-data-science-nextflow-and-snakemake/ 
+Figure credit: [Workflow managers in data science: Nextflow and Snakemake](https://marcsingleton.github.io/posts/workflow-managers-in-data-science-nextflow-and-snakemake/)
 
 ---
 
@@ -281,7 +284,11 @@ sudo mv nextflow /usr/local/bin/
 sudo chmod +x /usr/local/bin/nextflow
 ```
 
----
+#### Get MIRA-NF
+
+```bash
+git clone https://github.com/CDCgov/MIRA-NF.git
+```
 
 ### Input and Samplesheet Requirements
 
@@ -300,15 +307,15 @@ Prepare a samplesheet CSV with the following columns:
 
 FASTQ files and the samplesheet go in a **run folder** used as `--runpath`. The name of the run folder will be used to name output files.
 
+![Samplesheet requirements example]({{ site.baseurl }}/assets/images/genomeassembly-slide37-2.png){: width="60%"}
+
 {% include important.html content="
-- Sample names in the `sample_id` column must be **unique**
+- Sample names in the `sample_id` column must be **unique** and not nested
 - Headers must be named exactly as shown above
 - No empty lines at the end of the samplesheet
 - Illumina samples must have both R1 and R2 for all samples
 - Illumina FASTQ naming: `{sample_id}_R1*fastq*` / `{sample_id}_R1*fq*` and corresponding R2
 " %}
-
----
 
 ### Running the Pipeline
 
@@ -341,11 +348,25 @@ nextflow run ./main.nf \
 | `--nextclade` | Run Nextclade on passing samples |
 | `--process_q` / `--email` | HPC queue and notification options |
 
----
+#### Example: Run From a Shell Script
+
+Writing the execution statement in a `<file>.sh` lets you build it into a pipeline and run it again in the future:
+
+```bash
+#!/bin/bash
+nextflow run ~/MIRA-NF/main.nf \
+    -profile singularity,local \
+    --input ~/MIRA_NGS/test-data/samplesheet.csv \
+    --outdir ~/MIRA_NGS/test-data/ \
+    --runpath ~/MIRA_NGS/test-data/ \
+    --e Flu-Illumina
+```
+
+{% include tip.html content="Mac users may need `-profile docker,local` with Docker Desktop open." %}
 
 ### MIRA-NF Output Structure
 
-```
+```text
 outputs/
 ├── aggregate_outputs/
 │   ├── multiqc/              # MultiQC outputs (when applicable)
@@ -368,6 +389,10 @@ outputs/
 ```
 
 Each sample also contains all **IRMA outputs** per sample.
+
+![MIRA-NF output example]({{ site.baseurl }}/assets/images/genomeassembly-slide45-3.png){: width="75%"}
+
+![MIRA-NF output example, continued]({{ site.baseurl }}/assets/images/genomeassembly-slide45-4.png){: width="75%"}
 
 ---
 
@@ -399,7 +424,9 @@ SAM is a text-based alignment format that stores how reads align to a reference 
 
 ![SAM file format]({{ site.baseurl }}/assets/images/genomeassembly-slide57-2.png){: width="75%"}
 
----
+The example below shows paired 150-base reads aligned to `A_HA_H1` near position 765, with the read orientation (5') and aligned lengths labelled.
+
+![Paired reads aligned to A_HA_H1]({{ site.baseurl }}/assets/images/genomeassembly-slide58-2.png){: width="75%"}
 
 ### CIGAR Strings
 
@@ -429,8 +456,6 @@ CIGAR strings describe how a read aligns to the reference, encoding matches, mis
 | `1D` | 1 deleted base |
 | `20M` | 20 aligned bases |
 
----
-
 ### BAM Files (Binary Alignment/Map)
 
 BAM is the binary (compressed) version of SAM — same information, smaller size.
@@ -444,6 +469,10 @@ BAM is the binary (compressed) version of SAM — same information, smaller size
 ## samtools
 
 `samtools` is the standard command-line toolkit for SAM/BAM files, used across NGS workflows.
+
+- Used after read alignment; handy for ad hoc work
+- Fast and widely supported
+- Integrated into many pipelines and workflow managers — even IRMA uses samtools in its algorithm
 
 ### Key Operations
 
@@ -471,7 +500,7 @@ IGV is an interactive tool for visualizing read alignments against a reference g
 - **Inspect alignment features** — coverage depth, mismatches, indels, soft clipping, alignment gaps
 - **Navigate interactively** — zoom from whole genome to single-base resolution; jump to coordinates or gene names
 
-![IGV alignment view]({{ site.baseurl }}/assets/images/genomeassembly-slide65-2.png){: style="width:25%"}
+![IGV alignment view]({{ site.baseurl }}/assets/images/genomeassembly-slide65-2.png){: width="25%"}
 
 ### Common QC and Analysis Tasks in IGV
 
@@ -480,6 +509,8 @@ IGV is an interactive tool for visualizing read alignments against a reference g
 - **Identify potential issues** — low coverage regions, misalignments, primer artifacts, DI (defective interfering) particles
 
 ![IGV QC example]({{ site.baseurl }}/assets/images/genomeassembly-slide66-2.png){: width="75%"}
+
+Practice viewing BAM files in IGV in the [Genome Assembly Practical]({{ site.baseurl }}/lessons/11b-genome-assembly-practical/) (IGV exercise).
 
 ---
 
@@ -510,6 +541,51 @@ MIRA-NF can be integrated into larger automation pipelines:
 - Pipeline MIRA output tables to databases
 - Pipeline output FASTAs to phylogenetic analyses
 
----
+### Anatomy of a Wrapper Script
+
+A wrapper script chains every step from download to assembly. Given an `accessions.txt` file of `SRR,sample_id` pairs:
+
+```bash
+#!/bin/bash
+
+# Two for loops: pull FASTQs from SRA, then rename them
+for i in $(cut -f1 -d, accessions.txt); do
+    fastq-dump --split-3 --defline-seq '@$sn/$ri' --defline-qual '+' $i
+done
+
+for i in $(cat accessions.txt); do
+    mv $(echo $i | cut -f1 -d,)_1.fastq $(echo $i | cut -f2 -d,)_R1.fastq
+    mv $(echo $i | cut -f1 -d,)_2.fastq $(echo $i | cut -f2 -d,)_R2.fastq
+done
+
+# Compress FASTQs, make a directory, move them
+gzip *.fastq
+mkdir fastqs
+mv *.fastq.gz fastqs
+
+# Write the samplesheet using pipes, ls, echo, uniq, sed
+echo "sample_id,sample_type" > samplesheet.csv
+ls fastqs | cut -f1 -d_ | uniq | sed "s/$/,Test/g" >> samplesheet.csv
+
+# Run Nextflow with the subshell $(pwd)
+nextflow run ~/MIRA-NF/main.nf \
+    -profile docker,local \
+    --input $(pwd)/samplesheet.csv \
+    --outdir $(pwd)/ \
+    --runpath $(pwd) \
+    --e Flu-Illumina
+```
+
+| Part | Purpose |
+|---|---|
+| `#!/bin/bash` | **Shebang line** — tells the system to run the script with Bash |
+| Two `for` loops | Pull FASTQs from SRA and rename them to sample IDs |
+| `gzip`, `mkdir`, `mv` | Compress FASTQs and move them into `fastqs/` |
+| `echo`, `ls`, `cut`, `uniq`, `sed` | Build the samplesheet automatically with pipes |
+| `$(pwd)` | Subshell that inserts the current directory path into the Nextflow command |
+
+{% include note.html content="The samplesheet one-liner splits file names on `_`. You would have to change it if your sample IDs contain `_`." %}
+
+Build and extend this script in the [Genome Assembly Practical]({{ site.baseurl }}/lessons/11b-genome-assembly-practical/).
 
 **Next:** [Genome Assembly Practical]({{ "/lessons/11b-genome-assembly-practical/" | relative_url }}) for hands-on exercises using MIRA-NF.

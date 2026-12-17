@@ -5,19 +5,18 @@ sidebar: workshop_sidebar
 topnav: topnav
 permalink: /lessons/04-computer-setup-wsl/
 ---
-<p style="color: #015CAE; font-size: 19px;">Content developed by Ben Rambo-Martin and Kristine Lacek</p>
+
+<p class="content-credit">Content developed by Ben Rambo-Martin and Kristine Lacek</p>
+
 ## Prerequisites
 
-### 1.1 Check your Windows version
+### 1.1 Check Your Windows Version
 
 Select <kbd>⊞ Win</kbd> + <kbd>R</kbd>, type `winver`, and click **OK**.
 
-<div class="alert alert-warning">
-<strong>Requirement:</strong> Windows 10 version 2004+ (Build 19041+) or Windows 11.<br>
-Update via <strong>Start → Settings → Windows Update → Check for updates</strong> if needed.
-</div>
+{% include important.html content="**Requirement:** Windows 10 version 2004+ (Build 19041+) or Windows 11. Update via **Start → Settings → Windows Update → Check for updates** if needed." %}
 
-### 1.2 What is WSL?
+### 1.2 What Is WSL?
 
 WSL (Windows Subsystem for Linux) lets you run a full Linux environment directly on Windows without a virtual machine or dual-boot setup. **WSL2** is the recommended version — it uses a real Linux kernel and offers full system-call compatibility.
 
@@ -26,30 +25,29 @@ Key benefits:
 - Install and run bioinformatics software natively
 - Access the Windows filesystem from Linux and vice-versa
 
+---
+
 ## Install WSL2 and Ubuntu
 
 ### 2.1 Open PowerShell as Administrator
 
 Right-click the **Start** button and select **Windows PowerShell (Admin)** or **Terminal (Admin)**.
 
-![Open PowerShell as Administrator](https://cdcgov.github.io/MIRA/articles/images/powershell_open.png)
+![Open PowerShell as Administrator](https://cdcgov.github.io/MIRA/articles/images/powershell_open.png){: width="75%"}
 
 ### 2.2 Install WSL
 
 Run the following command in PowerShell:
 
-<pre><code class="language-powershell">wsl --install</code></pre>
+```powershell
+wsl --install
+```
 
-<div class="alert alert-info">
-<strong>Tip:</strong> To paste into a terminal, use <strong>right-click</strong> instead of <kbd>Ctrl</kbd>+<kbd>V</kbd>.
-</div>
+{% include tip.html content="To paste into a terminal, use **right-click** instead of <kbd>Ctrl</kbd>+<kbd>V</kbd>." %}
 
-<div class="alert alert-warning">
-If this command errors out, you may need to enable
-<a href="https://cdcgov.github.io/MIRA/articles/troubleshooting.html#virtualization-error">virtualization</a>.
-</div>
+{% include important.html content="If this command errors out, you may need to enable [virtualization](https://cdcgov.github.io/MIRA/articles/troubleshooting.html#virtualization-error)." %}
 
-### 2.3 Restart your computer
+### 2.3 Restart Your Computer
 
 Restart now before continuing to the next step.
 
@@ -57,40 +55,41 @@ Restart now before continuing to the next step.
 
 Reopen PowerShell **as Administrator** and run:
 
-<pre><code class="language-powershell">wsl --set-default-version 2
-wsl --install -d Ubuntu-20.04</code></pre>
+```powershell
+wsl --set-default-version 2
+wsl --install -d Ubuntu-20.04
+```
 
-<div class="alert alert-warning">
-If either command errors out, see the
-<a href="https://cdcgov.github.io/MIRA/articles/troubleshooting.html#wsl-install-error">WSL troubleshooting guide</a>.
-</div>
+{% include important.html content="If either command errors out, see the [WSL troubleshooting guide](https://cdcgov.github.io/MIRA/articles/troubleshooting.html#wsl-install-error)." %}
 
 An Ubuntu terminal should open automatically:
 
-![Ubuntu setup prompt](https://cdcgov.github.io/MIRA/articles/images/ubuntu_setub_1.png)
+![Ubuntu setup prompt](https://cdcgov.github.io/MIRA/articles/images/ubuntu_setub_1.png){: width="75%"}
+
+---
 
 ## User Account Setup
 
-### 3.1 Create your WSL user account
+### 3.1 Create Your WSL User Account
 
 When the Ubuntu terminal opens for the first time:
 
 1. Enter a **username** (exclusive to WSL) and press <kbd>Enter</kbd>.
 2. Enter a **password** and press <kbd>Enter</kbd>.
 
-<div class="alert alert-danger">
-<strong>Important:</strong> Choose a memorable password. If you forget it, you will need to reinstall Ubuntu.
-</div>
+{% include warning.html content="Choose a memorable password. If you forget it, you will need to reinstall Ubuntu." %}
 
 A prompt will appear similar to:
 
-![WSL command prompt](https://cdcgov.github.io/MIRA/articles/images/commandprompt_wsl.png)
+![WSL command prompt](https://cdcgov.github.io/MIRA/articles/images/commandprompt_wsl.png){: width="75%"}
 
 where `nbx0` is replaced by your username and `L349232` by your computer name.
 
-### 3.2 Restart your computer
+### 3.2 Restart Your Computer
 
 Restart one more time to finalize the setup.
+
+---
 
 ## Post-Install Verification
 
@@ -98,33 +97,32 @@ Restart one more time to finalize the setup.
 
 Search for **Ubuntu** in the Windows taskbar and click the app icon:
 
-![Open Ubuntu from taskbar](https://cdcgov.github.io/MIRA/articles/images/ubuntu_open.png)
+![Open Ubuntu from taskbar](https://cdcgov.github.io/MIRA/articles/images/ubuntu_open.png){: width="75%"}
 
-### 4.2 Verify your installation
+### 4.2 Verify Your Installation
 
 Run the following commands to confirm everything is working:
 
-<pre><code class="language-bash"># Check Ubuntu version
+```bash
+# Check Ubuntu version
 lsb_release -a
 
 # Check your username
 whoami
 
 # Check WSL version from PowerShell (open a separate PowerShell window)
-# wsl --list --verbose</code></pre>
+# wsl --list --verbose
+```
 
-### 4.3 Verify Linux mount in File Explorer
+### 4.3 Verify Linux Mount in File Explorer
 
 Windows 11 (and updated Windows 10) should automatically mount Linux in File Explorer.
 
-![Linux in File Explorer](https://cdcgov.github.io/MIRA/articles/images/linux_file_explorer.png)
+![Linux in File Explorer](https://cdcgov.github.io/MIRA/articles/images/linux_file_explorer.png){: width="75%"}
 
-<div class="alert alert-info">
-If you <strong>do not</strong> see "Linux" in File Explorer, you need to
-<a href="https://cdcgov.github.io/MIRA/articles/troubleshooting.html#map-network-drive">map the WSL network drive</a>.
-</div>
+{% include note.html content="If you **do not** see **Linux** in File Explorer, you need to [map the WSL network drive](https://cdcgov.github.io/MIRA/articles/troubleshooting.html#map-network-drive)." %}
 
-### 4.4 Understanding your file system
+### 4.4 Understanding Your File System
 
 Inside WSL you have two main locations:
 
@@ -133,11 +131,9 @@ Inside WSL you have two main locations:
 | `/home/<username>/` | Your Linux home directory (fast, native Linux filesystem) |
 | `/mnt/c/` | Your Windows C: drive mounted inside Linux |
 
-<div class="alert alert-info">
-<strong>Best practice:</strong> Store project files in your Linux home directory (<code>~/</code>) for best performance. Access Windows files via <code>/mnt/c/</code> when needed.
-</div>
+{% include tip.html content="**Best practice:** Store project files in your Linux home directory (`~/`) for best performance. Access Windows files via `/mnt/c/` when needed." %}
 
-### 4.5 Useful references
+### 4.5 Useful References
 
 - [Microsoft WSL Install Guide](https://docs.microsoft.com/en-us/windows/wsl/install)
 - [WSL Troubleshooting](https://cdcgov.github.io/MIRA/articles/troubleshooting.html)

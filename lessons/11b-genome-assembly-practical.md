@@ -6,24 +6,13 @@ topnav: topnav
 permalink: /lessons/11b-genome-assembly-practical/
 ---
 
-<style>
-.exercise-block {
-  border: 2px solid var(--c-border);
-  border-radius: var(--radius);
-  background: var(--c-bg-alt);
-  padding: 1.25rem 1.25rem 1rem;
-  margin: 1.5rem 0;
-}
-.exercise-block h3 { margin-top: 0; }
-.exercise-block ol li { margin-bottom: 0.5rem; }
-</style>
+<p class="content-credit">Exercises developed by Kristine Lacek</p>
 
-## Genome Assembly Practical Exercises
-
-These exercises accompany the **Genome Assembly and MIRA-NF** module. They walk you through downloading FASTQ files from SRA, preparing samplesheets, running MIRA-NF, and building a complete wrapper script.
+These exercises accompany the [Genome Assembly and MIRA-NF]({{ site.baseurl }}/lessons/11-genome-assembly/) module. They walk you through downloading FASTQ files from SRA, preparing samplesheets, running MIRA-NF, building a complete wrapper script, and viewing alignments in IGV.
 
 ---
-<p style="color: #015CAE; font-size: 19px;">Exercises developed by Kristine Lacek</p>
+
+## Exercises
 
 ### Exercise 1 — FASTQ Knowledge Check
 {: .mt-4}
@@ -31,8 +20,6 @@ These exercises accompany the **Genome Assembly and MIRA-NF** module. They walk 
 {% include qa.html id="genome_fastq_lines" %}
 
 {% include qa.html id="genome_fastq_line3" %}
-
----
 
 ### Exercise 2 — FASTQ Download and Preparation
 {: .mt-4}
@@ -69,10 +56,10 @@ These exercises accompany the **Genome Assembly and MIRA-NF** module. They walk 
 
 {% include qa.html id="genome_mkdir_day3" %}
 
-<details>
-<summary class="btn-solution">Possible Solution</summary>
+<details class="collapsible-md" markdown="1"><summary>Possible Solution</summary>
 
-<pre><code>mkdir ~/MIRA_NGS
+```bash
+mkdir ~/MIRA_NGS
 mkdir ~/MIRA_NGS/day3
 cd ~/MIRA_NGS/day3
 
@@ -98,11 +85,9 @@ done
 gzip *.fastq
 mkdir fastqs
 mv *.fastq.gz fastqs
-</code></pre>
+```
 
 </details>
-
----
 
 ### Exercise 3 — Build a Samplesheet for MIRA-NF
 {: .mt-4}
@@ -122,16 +107,14 @@ mv *.fastq.gz fastqs
 
 {% include qa.html id="genome_samplesheet_header" %}
 
----
-
-### Exercise 4 — Build a Mira-NF Execution Statement
+### Exercise 4 — Build a MIRA-NF Execution Statement
 {: .mt-4}
 
 <div class="exercise-block" markdown="1">
 
-Build a [Mira-NF Docker](https://hub.docker.com/r/cdcgov/mira-nf/tags) run command. You can write it directly as a shell script (`.sh` file) to reuse in the future.
+Build a [MIRA-NF Docker](https://hub.docker.com/r/cdcgov/mira-nf/tags) run command. You can write it directly as a shell script (`.sh` file) to reuse in the future.
 
-- _The first time you run this, it will pull the image from Docker Hub, which may take a few minutes. Subsequent runs will be faster._
+{% include note.html content="The first time you run this, it will pull the image from Docker Hub, which may take a few minutes. Subsequent runs will be faster." %}
 
 1. Create a file called `run_mira.sh` using `vim` or another editor.
 
@@ -139,17 +122,17 @@ Build a [Mira-NF Docker](https://hub.docker.com/r/cdcgov/mira-nf/tags) run comma
 
    ```bash
    #!/bin/bash
-docker run \
-    --privileged \
-    -v ${PWD}:/data \
-    cdcgov/mira-nf:v2.1.1 \
-    nextflow run /MIRA-NF/main.nf \
-        -profile mira_nf_container \
-        --input /data/samplesheet.csv \
-        --runpath /data \
-        --outdir /data/mira-output \
-        --e Flu-Illumina \
-        --nextclade true
+   docker run \
+       --privileged \
+       -v ${PWD}:/data \
+       cdcgov/mira-nf:v2.1.1 \
+       nextflow run /MIRA-NF/main.nf \
+           -profile mira_nf_container \
+           --input /data/samplesheet.csv \
+           --runpath /data \
+           --outdir /data/mira-output \
+           --e Flu-Illumina \
+           --nextclade true
    ```
 
 3. Make it executable and run:
@@ -165,18 +148,16 @@ docker run \
 
 {% include qa.html id="genome_profile_flag" %}
 
----
-
 ### Exercise 5 — Putting It All Together: Full Pipeline Script
 {: .mt-4}
 
 <div class="exercise-block" markdown="1">
 
-For a second run, build a complete wrapper script (`mira_wrapper.sh`) that handles everything from downloading FASTQs to running MIRA-NF.
+For a second run, make a new run ID folder in `MIRA_NGS` and write `accessions.txt` and a complete wrapper script (`mira_wrapper.sh`) inside it. The script should handle everything from downloading FASTQs to running MIRA-NF.
 
 Use the following accessions:
 
-```
+```text
 SRR37675414,d969e179
 SRR37675415,ba21bd1f
 SRR37675416,ad336cc2
@@ -200,10 +181,10 @@ Your script should:
 
 </div>
 
-<details>
-<summary class="btn-solution">Possible Solution</summary>
+<details class="collapsible-md" markdown="1"><summary>Possible Solution</summary>
 
-<pre><code>#!/bin/bash
+```bash
+#!/bin/bash
 
 # Download FASTQs from SRA
 for i in $(cut -f1 -d, accessions.txt); do
@@ -237,18 +218,18 @@ docker run \
         --outdir /data/mira-output \
         --e Flu-Illumina \
         --nextclade true
-</code></pre>
+```
+
+{% include note.html content="The samplesheet one-liner splits file names on `_`. You would have to change it if your sample IDs contain `_`." %}
 
 </details>
-
----
 
 ### Exercise 6 — Post-Pipeline Challenges
 {: .mt-4}
 
 <div class="exercise-block" markdown="1">
 
-After MIRA-NF completes, extend your wrapper script with one or more of the following:
+After MIRA-NF completes, add one (or more) of the following to your wrapper script after the MIRA-NF command and run it:
 
 1. **Copy** the amended `consensus.fasta` to your home directory.
 2. **Use `sed`** on the amended consensus FASTA to convert sample IDs into strain names.
@@ -258,19 +239,14 @@ After MIRA-NF completes, extend your wrapper script with one or more of the foll
 
 </div>
 
-<details>
-<summary class="btn-solution">Possible Solutions</summary>
+<details class="collapsible-md" markdown="1"><summary>Possible Solutions</summary>
 
-<ul>
-  <li><strong>Copy consensus:</strong> <code>cp outputs/aggregate_outputs/mira-reports/*amended_consensus.fasta ~/</code></li>
-  <li><strong>Sed strain names:</strong> Use <code>sed -s</code> with an alternative delimiter (<code>%</code> or <code>#</code>) since strain names contain <code>/</code></li>
-  <li><strong>Count passing samples:</strong> <code>grep -c "PASS" outputs/aggregate_outputs/csv-reports/*_summary.csv</code></li>
-  <li><strong>Per-segment split:</strong> Use <code>grep</code> with segment names and redirect to individual files in a loop</li>
-</ul>
+- **Copy consensus:** `cp outputs/aggregate_outputs/mira-reports/*amended_consensus.fasta ~/`
+- **Sed strain names:** Use `sed -s` with an alternative delimiter (`%` or `#`) since strain names contain `/`
+- **Count passing samples:** `grep -c "PASS" outputs/aggregate_outputs/csv-reports/*_summary.csv`
+- **Per-segment split:** Use `grep` with segment names and redirect to individual files in a loop
 
 </details>
-
----
 
 <!--
 ### Exercise 7 — Samtools Practical
@@ -289,10 +265,10 @@ Navigate to the Mira output from your first run and perform the following tasks 
 
 {% include qa.html id="genome_samtools_sorted" %}
 
-<details>
-<summary class="btn-solution">Possible Solution</summary>
+<details class="collapsible-md" markdown="1"><summary>Possible Solution</summary>
 
-<pre><code># View first 10 aligned reads
+```bash
+# View first 10 aligned reads
 samtools view A_HA_H1.bam | head -10
 
 # First reads all map to position 1 — the file is already sorted
@@ -303,11 +279,9 @@ samtools index A_HA_H1.bam
 
 # Convert BAM to SAM
 samtools view -o A_HA_H1.sam A_HA_H1.bam
-</code></pre>
+```
 
 </details>
-
----
 -->
 
 ### Exercise 8 — Multiple Sequence Alignment Practical
@@ -325,17 +299,15 @@ Using the Mira output `amended_consensus.fasta`, perform the following:
 
 {% include qa.html id="genome_msa_all_ha" %}
 
-<details>
-<summary class="btn-solution">Possible Solution</summary>
+<details class="collapsible-md" markdown="1"><summary>Possible Solution</summary>
 
-<pre><code># Extract H3 HA segments and align
+```bash
+# Extract H3 HA segments and align
 grep -A1 HA_H3 aggregate_outputs/mira-reports/mira_pipeline_test_amended_consensus.fasta | sed "s/--//g" > H3.fasta
 mafft H3.fasta > aligned_h3.fasta
-</code></pre>
+```
 
 </details>
-
----
 
 ### Exercise 9 — MSA Pipeline Extension
 {: .mt-4}
@@ -349,8 +321,6 @@ Add to your Mira wrapper shell script the commands for extracting and aligning p
 
 </div>
 
----
-
 ### Exercise 10 — BLAST Practical
 {: .mt-4}
 
@@ -363,3 +333,22 @@ Add to your Mira wrapper shell script the commands for extracting and aligning p
 </div>
 
 {% include qa.html id="genome_blast_gisaid_vs_ncbi" %}
+
+### Exercise 11 — IGV Practical
+{: .mt-4}
+
+<div class="exercise-block" markdown="1">
+
+Install [IGV](https://igv.org/) and use it to view BAM files from your second MIRA-NF run (Exercise 5). IGV requires a sorted BAM file with its `.bai` index in the same folder; MIRA-NF writes these to each sample's `IRMA/<Sample_ID>/` output folder.
+
+For each of the following, open the BAM file in IGV and answer: **How many mixed sites are there? Is coverage consistent across the gene?**
+
+| Sample ID | BAM file |
+|---|---|
+| 314ac5ba | `B_HA.bam` |
+| 81ae9ee5 | `A_HA_H3.bam` |
+| 73ceed0e | `A_PB1.bam` |
+
+</div>
+
+See [IGV: Integrative Genomics Viewer]({{ site.baseurl }}/lessons/11-genome-assembly/#igv-integrative-genomics-viewer) in the lesson for the features and QC tasks to look for.

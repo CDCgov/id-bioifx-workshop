@@ -5,33 +5,320 @@ sidebar: workshop_sidebar
 topnav: topnav
 permalink: /lessons/10-containers-registries/
 ---
-<p style="color: #015CAE; font-size: 19px;">Content developed by Ben Rambo-Martin</p>
 
-## Slides
+<p class="content-credit">Content developed by Ben Rambo-Martin</p>
 
-<iframe
-  src="{{ site.baseurl }}/presentations/Presentation6_container_registries.html"
-  width="100%"
-  height="600px"
-  frameborder="0"
-  allowfullscreen>
-</iframe>
+## Module Objectives
 
-<a href="{{ site.baseurl }}/presentations/Presentation6_container_registries.html" download>Click to Download Slides</a>
+- Understand what software containers are
+- Know why containers are important in bioinformatics
+- Recognize common container registries
 
 ---
 
-<style>
-.exercise-block {
-  border: 2px solid var(--c-border);
-  border-radius: var(--radius);
-  background: var(--c-bg-alt);
-  padding: 1.25rem 1.25rem 1rem;
-  margin: 1.5rem 0;
-}
-.exercise-block h3 { margin-top: 0; }
-.exercise-block ol li { margin-bottom: 0.5rem; }
-</style>
+## Slides
+
+{% include slides.html src="/presentations/Presentation6_container_registries.html" %}
+
+---
+
+## Why Containers?
+
+### The Problem
+
+Bioinformatics often involves:
+
+- Predominantly Linux-based tools
+- Complex software stacks
+- Conflicting dependencies
+- Version mismatches
+- "Works on my machine" issues
+
+The result is hard-to-reproduce analyses and time lost debugging environments. The [Computer Environments]({{ site.baseurl }}/lessons/09-computer-environments/) module showed how `venv` and Conda help, but both are still restricted to the base operating system.
+
+### What Is a Container?
+
+A **container** is a lightweight, portable environment that includes the software, its dependencies, and the runtime. Think of it as *a self-contained package that runs the same anywhere*.
+
+Containerization is a way to allocate resources on a system in a very compartmentalized way. Unlike `venv` or Conda environments, a container lets you specify whatever **operating system** you would like to use inside the container, whether or not it matches the host system.
+
+### Containers vs Virtual Machines
+
+| | Containers | Virtual machines |
+|---|---|---|
+| Size | Lightweight | Heavier |
+| Startup | Fast | Slower |
+| Operating system | Share the host operating system kernel | Full operating system per instance |
+| Isolation | Individual software with dependencies included | A hypervisor partitions the host machine |
+
+![Diagram comparing containers, which share the host kernel, with virtual machines, which each run a full guest operating system on a hypervisor]({{ site.baseurl }}/assets/images/containers-vs-vm.png){: width="75%"}
+
+### Why Containers in Bioinformatics?
+
+- Reproducibility across systems
+- Easier sharing of tools and workflows
+- Fewer dependency conflicts
+- Usable on HPC, cloud, and local machines
+
+---
+
+## How Containers Work
+
+### Key Definitions
+
+- **Kernel:** The core of an operating system; manages processes, memory, files, networking, and hardware. Containers share the host's kernel, which is why they are lightweight. Linux containers need a Linux kernel (macOS and Windows use a hidden Linux VM).
+- **Daemon:** A background process that runs continuously, waiting for requests. Docker runs a daemon (`dockerd`); Podman and Apptainer are *daemonless* and run containers directly.
+- **Runtime:** The software that actually starts and runs a container.
+  - **High-level runtime** (e.g., containerd): manages the full lifecycle (pulling images, storage, networking), then delegates to a low-level runtime
+  - **Low-level runtime** (e.g., runc, crun, Apptainer runtime): talks to the kernel to create the isolated container process
+
+### Core Components of a Container System
+
+| Layer | Role | Examples |
+|---|---|---|
+| **Container engine** | User-facing CLI / API | Docker, Podman, Apptainer |
+| **High-level runtime** | Daemon managing the lifecycle (pull, store, run) | containerd (used by Docker), Podman (daemonless) |
+| **Low-level runtime** | Spawns the actual container process | runc, crun, Apptainer runtime |
+| **Linux VM layer** (macOS / Windows only) | Provides the Linux kernel containers need | Lima, Docker Desktop VM, Podman Machine, WSL2 |
+
+![Layers of a container system: engine, high-level runtime, low-level runtime, and Linux VM layer]({{ site.baseurl }}/assets/images/containers-compnent-layers.png){: width="50%"}
+
+### Images vs Containers
+
+- **Image:** A blueprint; a binary snapshot of the software and its environment
+- **Container:** A running instance of an image
+
+{% include tip.html content="You *run* containers from images." %}
+
+![Pulling a container image from a registry]({{ site.baseurl }}/assets/images/containers-images-pull.png){: width="75%"}
+
+![A container image stored locally]({{ site.baseurl }}/assets/images/containers-images.png){: width="75%"}
+
+![A running container created from an image]({{ site.baseurl }}/assets/images/containers-images-container.png){: width="75%"}
+
+### Popular Container Tools
+
+| Tool | Notes |
+|---|---|
+| **Docker** | Requires root (admin) access |
+| **Podman** | Rootless "drop-in" replacement for Docker |
+| **Singularity / Apptainer** | Designed for HPC; works on shared systems |
+
+There are advantages and disadvantages to each. Depending on the IT and security restrictions at your site, access to certain container software may be limited, so one tool may be a better fit for your organization than another. Other options exist as well, such as Amazon ECR for cloud-hosted images.
+
+![Popular container tools: Docker, Podman, and Singularity / Apptainer]({{ site.baseurl }}/assets/images/containers-popular-brands.png){: width="60%"}
+
+### The Open Container Initiative (OCI)
+
+The **OCI** defines open standards for containers:
+
+- **Image Spec:** how images are built
+- **Runtime Spec:** how containers run
+- **Distribution Spec:** how registries share images
+
+Why it matters:
+
+- The same image works across Docker, Podman, and Apptainer
+- No vendor lock-in
+- Apptainer can pull images from Docker Hub because they all follow OCI
+
+Be cautious of non-OCI formats:
+
+- Singularity-only `.sif` files with no OCI source (hard to audit or rebuild)
+- Tarball "containers" with no manifest or recipe
+- VM images (`.ova`, `.vmdk`): these are virtual machines, not containers
+
+---
+
+## Container Registries
+
+A **container registry** is a storage location for container images. Registries let you:
+
+- Share tools easily
+- Access pre-built environments
+- Version control software stacks
+- Support reproducible workflows
+
+Common registries:
+
+- [Docker Hub](https://hub.docker.com/)
+- [Quay.io](https://quay.io/)
+- GitHub Container Registry (`ghcr.io`)
+- Amazon Elastic Container Registry (ECR)
+
+### Typical Workflow
+
+1. Find a container in a registry
+2. Pull or download the image
+3. Run your analysis using the container
+
+![CDCgov container images on Docker Hub]({{ site.baseurl }}/assets/images/containers-dockerhub-cdcgov.png){: width="75%"}
+
+### Versioning
+
+Versions are specified in container names / tags as a convention for noting which version of a software is in that container. For example:
+
+- `cdcgov/mira-nf:v2.1.1`
+- `cdcgov/irma-core:v0.9.1`
+- `cdcgov/IRMA:v1.3.2`
+- `cdcgov/DAIS-ribosome:v1.7.0`
+- `cdcgov/mira-oxide:v1.5.4`
+- `cdcgov/nextclade:v3.21.2`
+
+The `latest` tag is less useful than specific semantic versioning (e.g., `1.1.0`), which is easier to track and revert. `latest` must be assigned manually, and authors do not always keep it up to date, which can lead to problems downstream.
+
+{% include warning.html content="**Avoid `latest`: pin a specific version for reproducible work.**" %}
+
+---
+
+## Running Containers
+
+### How Containers Run
+
+| Mode | Example | Description |
+|---|---|---|
+| **Ephemeral** (most common in bioinformatics) | `docker run --rm` | Container starts, runs a task, then is automatically removed. Ideal for pipelines: each step gets a fresh, clean environment. |
+| **Interactive** | `docker run -it ubuntu bash` | Opens a shell inside the container to explore or debug. Useful for testing tools, inspecting files, or troubleshooting. |
+| **Background (detached)** | `docker run -d nginx` | Container runs as a long-lived service (e.g., a database or web server) and returns you to your terminal. Less common in bioinformatics, but used for shared services like Galaxy or JupyterHub. |
+
+In `-it`, the `i` stands for **interactive** and the `t` for a **pseudo-TTY**, which offers basic input / output. Containers can also be called with a specific command to run. Removing containers that are no longer running saves space on your system; persistent (non-removed) containers can be started again, and any changes made during a session remain.
+
+### Volumes
+
+By default, containers are isolated environments: data created inside a container disappear when the container does. Output written to standard out remains, but files must be captured in a **volume** that is mounted from the host system into the container:
+
+```bash
+-v $PWD:/data
+```
+
+This mounts the current working directory (`$PWD`) on the host onto `/data` inside the container. Data generated in or moved to the volume persist on the host even after the container has been deleted.
+
+### User and Group IDs
+
+By default, Docker containers run as the **root** user, so any files created from within the container are owned by root and the local user may not be able to do much with them. The `-u` flag sets the container's user and group based on the user and group of the local machine, resulting in the correct file ownership:
+
+```bash
+docker run --rm -v $PWD:/data -u $(id -u):$(id -g) staphb/<name-of-docker-image>:<tag> <command> <--flags --go --here>
+```
+
+### Workflow Integration
+
+Containers are standard in modern pipelines:
+
+- Nextflow
+- Snakemake
+- CWL / WDL
+
+**Nextflow** automatically pulls containers and runs each step in its own environment.
+
+![Containers in a workflow pipeline]({{ site.baseurl }}/assets/images/containers-workflow.png){: width="75%"}
+
+---
+
+## Container Security
+
+### Why Security Matters
+
+- Containers can run arbitrary code
+- Images may include unknown or outdated software
+- Risks are higher in shared environments such as HPC or cloud systems
+
+{% include important.html content="Treat containers like executable software." %}
+
+### Use Trusted Sources
+
+Good sources:
+
+- Official tool images
+- BioContainers
+- CDCgov Docker Hub
+- Reputable institutions (e.g., StaPH-B)
+
+{% include important.html content="Look for clear versioning, documentation, and active maintenance." %}
+
+Red flags:
+
+- No documentation
+- Only `latest` tags
+- Unknown publishers
+- Images requiring unnecessary privileges
+
+### Root vs Rootless Containers
+
+- **Root** (default Docker): elevated privileges; risky on shared systems
+- **Rootless:**
+  - **Podman:** rootless by default; drop-in replacement for Docker commands
+  - **Apptainer:** rootless by design; runs containers as simple user-space processes
+
+HPC systems usually restrict root access, which is why Apptainer and Podman are preferred in research computing.
+
+![Running whoami with and without sudo (root privileges)]({{ site.baseurl }}/assets/images/whoami-sudo.png){: width="60%"}
+
+### Best Practices for Users
+
+- Use trusted registries, such as CDCgov Docker Hub or BioContainers
+- Prefer rootless containers on shared systems
+- Pin versions; avoid `latest` tags in workflows
+- Be cautious with unknown images
+- Understand where your data are mounted (`--volume` or `-v` flags)
+
+---
+
+## Example: Running MIRA-NF with Docker
+
+Run a trusted container with **Docker**:
+
+```bash
+docker run \
+  --rm \
+  -u $(id -u):$(id -g) \
+  -v ${PWD}:/data \
+  cdcgov/mira-nf:v2.1.1 \
+  nextflow run /MIRA-NF/main.nf \
+    -profile mira_nf_container \
+    --input /data/samplesheet.csv \
+    --runpath /data \
+    --outdir /data/mira-output \
+    --e Flu-Illumina \
+    --nextclade true
+```
+
+| Line | Meaning |
+|---|---|
+| `docker run` | Run a container |
+| `--rm` | Remove the container after it exits |
+| `-u $(id -u):$(id -g)` | Run as your user ID; avoids root-owned output files |
+| `-v ${PWD}:/data` | Mount the current directory into `/data` inside the container |
+| `cdcgov/mira-nf:v2.1.1` | Pinned image version from CDCgov Docker Hub |
+| `nextflow run /MIRA-NF/main.nf` | Execute the MIRA-NF Nextflow pipeline inside the container |
+| Remaining lines | Pipeline arguments: samplesheet, input / output paths, assay type, and Nextclade flag |
+
+---
+
+## Common Bioinformatics Tools
+
+The following common bioinformatics tools are used later in the workshop (see [Bioinformatic Tool Installation]({{ site.baseurl }}/lessons/10b-tool-installation/)):
+
+- **bcl2fastq:** Illumina software for creating FASTQ files from BCL files (cluster images to sequence); demultiplexing
+- **Dorado:** Basecalling of ONT reads from FAST5 files; demultiplexing, alignment, trimming, correction, and polishing
+- **FastQC, MultiQC, and NanoPlot:** Quality control software for viewing sequencing data associated with sample quality: aggregate Q scores across reads, expected distribution of bases, visualizing adapter removal, and visual representations of sequencing quality
+- **Kraken2:** Classifies reads to the most specific level of certainty within a taxonomic ranking scheme; dependent on a database
+- **SRA Toolkit:** Tools and libraries for using data in the INSDC Sequence Read Archives (SRA); downloads NCBI data from the command line using SRA accession numbers (basic commands: `prefetch`, `fasterq-dump`)
+- **Samtools:** A set of tools for analyzing and working with sequencing data
+  - **Samtools:** reading, writing, indexing, viewing, and editing SAM, BAM, and CRAM files
+  - **BCFtools:** reading and writing BCF2, VCF, and gVCF files; filtering and calling SNPs and short indels
+  - **HTSlib:** a C library for reading and writing high-throughput sequencing data
+- **Nextstrain:** A set of tools to create phylogenies and visualize genomic sequencing data; can build a visualization with in-house data or use a preconfigured build
+  - **Augur:** filter, align, build, refine, and export trees
+  - **Auspice:** visualization program for viewing trees and metadata overlays
+- **Nextflow:** Runs containers in orchestrated ways to build pipelines that optimize parallelization and generate data faster and more reproducibly
+  - Modular for ease of updating and changing
+  - Workflow tracking for troubleshooting and quality assurance
+  - Config files for maintaining pipeline variables
+  - **nf-core** is a set of best practices for coding with, using, and contributing to Nextflow
+- **Docker, Apptainer, Podman:** Software that runs containers; based on security restrictions, one may be a better fit for your organization
+
+---
 
 ## Practical Exercises
 
@@ -39,10 +326,7 @@ These exercises walk you through installing Docker Desktop, configuring resource
 
 All `docker` commands can be run from the terminal in VS Code.
 
----
-
 ### Exercise 1 — Install and Configure Docker Desktop
-{: .mt-4}
 
 <div class="exercise-block" markdown="1">
 
@@ -123,7 +407,7 @@ Use these numbers to calculate \~80% for each (e.g., 16 GB → 13 GB, 8 CPUs →
 
 Now edit (or create) the WSL config file **from PowerShell or cmd**:
 
-```
+```powershell
 notepad %USERPROFILE%\.wslconfig
 ```
 
@@ -139,7 +423,7 @@ For example, on a machine with 16 GB RAM and 8 CPUs, the above allocates \~80% o
 
 Save the file, then restart WSL from PowerShell:
 
-```
+```powershell
 wsl --shutdown
 ```
 
@@ -185,10 +469,7 @@ free -g      # available memory in GB
 
 </div>
 
----
-
 ### Exercise 2 — Running Containers: Detached, Ephemeral, and Interactive
-{: .mt-4}
 
 <div class="exercise-block" markdown="1">
 
@@ -279,13 +560,13 @@ The `-it` flags give you an interactive terminal inside the container:
 docker run --rm -it --shm-size=512m ubuntu:24.04 bash
 ```
 
-You are now **inside** the container. 
+You are now **inside** the container. Your prompt will look like:
 
-Your prompt will look like:
+```text
+root@ac1d39fb4bc6:/#
+```
 
-> `root@ac1d39fb4bc6:/#` 
-
-"ac1d39fb4bc6" is a randomly generated `hostname` docker assigned the container. You will have a different string of characters.
+`ac1d39fb4bc6` is a randomly generated `hostname` Docker assigned to the container. You will have a different string of characters.
 
 Try some commands:
 
@@ -307,8 +588,6 @@ echo "------------------------"
 
 # Exit the container (it will be removed because of --rm)
 exit
-
-
 ```
 
 After exiting, verify the container is gone:
@@ -372,11 +651,11 @@ ps -eo pid,rss,comm | grep -E "dockerd|containerd" | awk '{printf "%s\t%d MB\t%s
 
 - **macOS:** Right-click the Docker icon in the menu bar → **Quit Docker Desktop**
 - **Windows:** Right-click the Docker icon in the system tray → **Quit Docker Desktop**. Then also shut down WSL2 from PowerShell — the `vmmem` process will continue holding memory even after Docker Desktop is closed:
-  ```
+  ```powershell
   wsl --shutdown
   ```
-- **Linux:** 
-  ```bash 
+- **Linux:**
+  ```bash
   sudo systemctl stop docker
   ```
 
@@ -384,10 +663,7 @@ Restart it when you need containers again.
 
 </div>
 
----
-
 ### Exercise 3 — Understanding Volumes
-{: .mt-4}
 
 <div class="exercise-block" markdown="1">
 
@@ -472,8 +748,6 @@ echo "---------------"
 
 # Exit
 exit
-
-
 ```
 
 Verify on the host:
@@ -489,8 +763,6 @@ rm -r ~/container-test
 ```
 
 </div>
-
----
 
 ### Summary
 
