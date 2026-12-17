@@ -76,8 +76,6 @@ permalink: /lessons/qc-practical/
 }
 </style>
 
-# NGS QC Knowledge Check
-
 Test your understanding of NGS quality control concepts. Select an answer for each question and click **Check** to see if you're correct. Your total score will appear at the end after all questions are answered.
 
 <div id="quiz-progress">Answered: <span id="progress-count">0</span> / 15</div>

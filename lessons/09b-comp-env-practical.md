@@ -6,30 +6,17 @@ topnav: topnav
 permalink: /lessons/09b-comp-env-practical/
 ---
 
-<style>
-.exercise-block {
-  border: 2px solid var(--c-border);
-  border-radius: var(--radius);
-  background: var(--c-bg-alt);
-  padding: 1.25rem 1.25rem 1rem;
-  margin: 1.5rem 0;
-}
-.exercise-block h3 { margin-top: 0; }
-.exercise-block ol li { margin-bottom: 0.5rem; }
-</style>
+<p class="content-credit">Exercises developed by Jared Johnson</p>
 
-## Computer Environments Practical Exercises
+## Practical Exercises
 
-These exercises accompany the **Computer Environments** module. They walk you through installing `venv` and `micromamba`, exploring environment isolation, and observing how package managers can silently alter dependencies.
+These exercises accompany the [Computer Environments]({{ site.baseurl }}/lessons/09-computer-environments/) module. They walk you through installing `venv` and `micromamba`, exploring environment isolation, and observing how package managers can silently alter dependencies.
 
----
-<p style="color: #015CAE; font-size: 19px;">Exercises developed by Jared Johnson</p>
 ### Exercise 1 — Installing Micromamba and Venv
-{: .mt-4}
+
+This exercise walks through installing `venv` and `micromamba` for use in later exercises.
 
 <div class="exercise-block" markdown="1">
-
-This section walks through installing `venv` and `micromamba` for use in later sections.
 
 #### Installing Micromamba
 
@@ -55,7 +42,7 @@ Reset your shell:
 source ~/.bashrc
 ```
 
-**1.2 Add bioconda channel (optional)**
+**1.2 Add Bioconda Channel (optional)**
 
 ```bash
 micromamba config append channels bioconda
@@ -80,14 +67,11 @@ micromamba activate py311_env
 
 </div>
 
----
-
 ### Exercise 2 — Environment Isolation
-{: .mt-4}
 
 This exercise highlights differences in how `venv` and `micromamba` create *isolated* environments.
 
-> Attempt each step below before exposing the answer.
+{% include note.html content="Attempt each step below before exposing the answer." %}
 
 <div class="exercise-block" markdown="1">
 
@@ -141,7 +125,7 @@ You should now be in your base environment.
 
 #### Conda / Mamba Environments
 
-> The following should be performed from your base environment, not the `py311_env` created in Exercise 1. You can return to your base environment using `micromamba deactivate`.
+{% include note.html content="The following should be performed from your base environment, not the `py311_env` created in Exercise 1. You can return to your base environment using `micromamba deactivate`." %}
 
 **2.5 Create and activate a new micromamba environment**
 
@@ -177,16 +161,13 @@ Your `mamba_test_1` environment should use a different Python executable than re
 
 </div>
 
----
-
 ### Exercise 3 — Silent Changes
-{: .mt-4}
 
 This exercise shows how `pip` can silently alter already-installed packages.
 
 <div class="exercise-block" markdown="1">
 
-#### Testing a new script (venv)
+#### Testing a New Script (venv)
 
 **3.1 Download the test script and data**
 
@@ -194,12 +175,9 @@ This exercise shows how `pip` can silently alter already-installed packages.
 wget https://github.com/CDCgov/id-bioifx-workshop/raw/36941cd352dc7282ad26583389322549c362e8ec/practical/computer_env/pt2_script.py
 wget https://github.com/CDCgov/id-bioifx-workshop/raw/refs/heads/lmc_jdj/practical/computer_env/pt2_dataset-1.csv
 wget https://github.com/CDCgov/id-bioifx-workshop/raw/refs/heads/lmc_jdj/practical/computer_env/pt2_dataset-2.csv
-
-
-
 ```
 
-**3.2 Create and activate venv_test_2**
+**3.2 Create and activate `venv_test_2`**
 
 {% capture answer_content %}
 ```bash
@@ -232,7 +210,7 @@ If successful, it should print a summary of three dataframes: `Dataframe 1`, `Da
 
 {% include radio-lab.html id="3.4.1" %}
 
-#### The disruption (venv)
+#### The Disruption (venv)
 
 **3.5 Install `scanpy` with `pip`**
 
@@ -280,9 +258,9 @@ Does this match the `v1.5.0` you installed in step 3?
 
 <div class="exercise-block" markdown="1">
 
-#### Testing a new script (micromamba)
+#### Testing a New Script (micromamba)
 
-> The following should be performed from your base environment, not the `py311_env` created in Exercise 1. You can return to your base environment using `micromamba deactivate`.
+{% include note.html content="The following should be performed from your base environment, not the `py311_env` created in Exercise 1. You can return to your base environment using `micromamba deactivate`." %}
 
 **3.7 Create and activate a new `micromamba` environment**
 
@@ -319,13 +297,13 @@ python3 ./pt2_script.py
 
 {% include radio-lab.html id="3.9.1" %}
 
-#### The disruption (micromamba)
+#### The Disruption (micromamba)
 
 **3.10 Install `scanpy` with `micromamba`**
 
 Your co-worker is back and they want you to try installing `scanpy` again, but this time using `micromamba`.
 
-> Hint: Inspect the installation summary before confirming `[Y]` or denying `[n]` the installation.
+{% include tip.html content="Inspect the installation summary before confirming `[Y]` or denying `[n]` the installation." %}
 
 {% capture answer_content %}
 ```bash

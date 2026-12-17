@@ -10,7 +10,7 @@ After the workshop, you are expected to apply the concepts and tools covered to 
 
 ---
 
-<span style="color: #0077B6;">**Post-workshop deliverables include completing the end-to-end workflow on your institution's influenza sequencing data and reporting the results back to CDC and APHL. We expect two reports during your country's upcoming influenza season, one mid-season and one post-season.**</span>
+{% include important.html content="**Post-workshop deliverables include completing the end-to-end workflow on your institution's influenza sequencing data and reporting the results back to CDC and APHL. We expect two reports during your country's upcoming influenza season, one mid-season and one post-season.**" %}
 
 ---
 

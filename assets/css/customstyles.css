@@ -132,6 +132,20 @@ body {
 .bio-links a:hover {
     text-decoration: underline;
 }
+.faculty-bios .acknowledgements-heading {
+    color: #5097BA;
+    font-weight: 300;
+    font-size: 1.3em;
+    text-align: center;
+    margin: 20px 0 12px;
+}
+.faculty-bios .acknowledgements {
+    list-style: none;
+    padding: 0;
+    text-align: center;
+    color: #555;
+    font-size: 0.95em;
+}
 .team-section h3 a {
     color: inherit;
     text-decoration: none;
@@ -1588,3 +1602,42 @@ details.os-select > div,
 details.os-select > p {
     padding: 0.75rem 1rem;
 }
+
+/* Lesson page building blocks */
+.content-credit {
+    color: #015CAE;
+    font-size: 19px;
+}
+.slides-frame {
+    width: 100%;
+    height: 600px;
+    border: 0;
+}
+.pdf-slides {
+    text-align: center;
+}
+.pdf-slides-canvas {
+    border: 1px solid #ccc;
+    max-width: 100%;
+}
+.pdf-slides-controls {
+    margin-top: 10px;
+    font-size: 16px;
+}
+.pdf-slides-controls button {
+    padding: 6px 16px;
+    margin: 0 12px;
+    cursor: pointer;
+}
+.slides-download {
+    margin-top: 0.5rem;
+}
+.exercise-block {
+    border: 2px solid #d1d5db;
+    border-radius: 8px;
+    background: #f9fafb;
+    padding: 1.25rem 1.25rem 1rem;
+    margin: 1.5rem 0;
+}
+.exercise-block h3 { margin-top: 0; }
+.exercise-block ol li { margin-bottom: 0.5rem; }
